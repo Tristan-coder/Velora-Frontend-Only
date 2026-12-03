@@ -1,0 +1,13 @@
+---
+import Layout from '../components/Layout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/Photo.astro';
+import ReservationFlow from '../components/ReservationFlow';
+---
+<Layout title="Table Reservations" description="Try a local demo reservation at the fictional VELORA restaurant. No real table is booked.">
+<PageIntro eyebrow="A SEAT AT OUR TABLE" title="Reserve a table." description="Choose a time for an evening at VELORA. This is a frontend demo; no real table will be booked."/>
+<section class="wrap booking-layout content-bottom">
+  <ReservationFlow client:load/>
+  <aside class="booking-aside"><Photo name="ambiance" alt="A candlelit place setting at Velora"/><div><p class="eyebrow"><span></span> THE DINING ROOM</p><h2>Before you visit.</h2><p>Tuesday–Sunday<br/>5:00–9:00 PM seating · Manila time</p><p>Up to eight guests per demo reservation. For a larger group, <a class="underlined" href="/contact/">visit Contact</a>.</p><p class="small muted">VELORA and its dining room are fictional. Please use sample guest details.</p></div></aside>
+</section>
+</Layout>

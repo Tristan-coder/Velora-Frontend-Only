@@ -1,0 +1,67 @@
+---
+import { ArrowUpRight, Camera, Menu, X } from 'lucide-react';
+import '../styles/global.css';
+interface Props { title:string; description?:string; home?:boolean; noindex?:boolean }
+const {title,description='An intimate celebration of seasonal Philippine ingredients and contemporary fine dining. A fictional restaurant concept.',home=false,noindex=false}=Astro.props;
+const nav=[['Home','/'],['Menu','/menu/'],['Our Story','/about/'],['Gallery','/gallery/'],['Contact','/contact/']];
+const path=Astro.url.pathname.replace(/\/$/,'')||'/';
+const canonical=Astro.site?new URL(Astro.url.pathname,Astro.site):null;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{home?'VELORA | Contemporary Fine Dining':title+' | VELORA'}</title><meta name="description" content={description}/>
+  <meta name="theme-color" content="#111310"/><link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  {canonical && <link rel="canonical" href={canonical}/>}
+  {noindex && <meta name="robots" content="noindex, nofollow"/>}
+  <meta property="og:type" content="website"/><meta property="og:title" content={title+' | VELORA'}/><meta property="og:description" content={description}/>
+</head>
+<body class:list={[{homepage:home}]}>
+<a href="#main" class="skip">Skip to content</a>
+<header class="topbar" id="site-header">
+  <div class="nav-inner wrap">
+    <a href="/" class="brand"><img src="/favicon.svg" width="38" height="38" alt=""/><span>VELORA<small>CONTEMPORARY DINING</small></span></a>
+    <nav aria-label="Main navigation" class="desktop-links">{nav.map(([label,url])=><a href={url} aria-current={path===(url.replace(/\/$/,'')||'/')?'page':undefined}>{label}</a>)}</nav>
+    <a class="button outline nav-cta" href="/reservations/">Reserve a table <ArrowUpRight size={16}/></a>
+    <button class="icon-button mobile-toggle" aria-label="Open navigation" aria-controls="mobile-navigation" data-open-menu><Menu size={24}/></button>
+  </div>
+</header>
+<dialog id="mobile-navigation" class="mobile-drawer" aria-label="Mobile navigation">
+  <div class="drawer-top"><a class="brand" href="/">VELORA</a><form method="dialog"><button class="icon-button" aria-label="Close navigation"><X size={25}/></button></form></div>
+  <nav aria-label="Mobile navigation">{nav.map(([label,url])=><a href={url} aria-current={path===(url.replace(/\/$/,'')||'/')?'page':undefined}>{label}</a>)}</nav>
+  <a class="button gold" href="/reservations/">Reserve a table <ArrowUpRight size={17}/></a>
+</dialog>
+<main id="main" tabindex="-1"><slot/></main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><a href="/" class="brand"><img src="/favicon.svg" width="44" height="44" alt=""/><span>VELORA<small>CONTEMPORARY DINING</small></span></a><p>Contemporary dining, rooted in the seasons and the Philippines.</p></div>
+      <div><h2>Explore</h2>{nav.slice(1).map(([label,url])=><a href={url}>{label}</a>)}</div>
+      <div><h2>Visit</h2><p>Fictional location · Makati, Metro Manila</p><p>Tuesday–Sunday · 5–9 PM seating<br/>Monday · Closed</p></div>
+      <div><h2>Plan an evening</h2><a href="/reservations/">Table reservations</a><a href="/contact/">Private dining inquiries</a><span class="social-placeholder"><Camera size={16}/> Social preview only</span></div>
+    </div>
+    <div class="footer-bottom"><span>© VELORA · Fictional portfolio concept</span><button type="button" data-reset>Reset demo data</button></div>
+  </div>
+</footer>
+<dialog class="modal reset-modal" id="reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">Reset demo data?</h2><p>This removes Velora favorites and demo reservations from this browser only.</p>
+  <p data-reset-status aria-live="polite"></p>
+  <form method="dialog" class="button-row"><button value="cancel" class="button outline" autofocus>Keep data</button><button type="button" class="button gold" data-confirm-reset>Reset Velora</button></form>
+</dialog>
+<script>
+  import { resetVelora } from "../lib/demo-keys";
+  const header=document.querySelector('#site-header');
+  const syncHeader=()=>header?.classList.toggle('scrolled',scrollY>40);
+  syncHeader();window.addEventListener('scroll',syncHeader,{passive:true});
+  const drawer=document.querySelector<HTMLDialogElement>('#mobile-navigation');
+  document.querySelector('[data-open-menu]')?.addEventListener('click',()=>drawer?.showModal());
+  const reset=document.querySelector<HTMLDialogElement>('#reset-dialog');
+  document.querySelector('[data-reset]')?.addEventListener('click',()=>reset?.showModal());
+  document.querySelector('[data-confirm-reset]')?.addEventListener('click',()=>{
+    try {resetVelora();location.reload();}
+    catch {const status=document.querySelector('[data-reset-status]');if(status)status.textContent='This browser did not allow demo storage to be cleared.';}
+  });
+</script>
+</body>
+</html>

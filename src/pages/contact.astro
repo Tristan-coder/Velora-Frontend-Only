@@ -1,0 +1,65 @@
+---
+import Layout from '../components/Layout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/Photo.astro';
+import { ArrowUpRight, Clock3, Camera, MapPin } from 'lucide-react';
+const configured=import.meta.env.PUBLIC_FORMSPREE_ENDPOINT||'';
+const endpoint=/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(configured)?configured:'';
+---
+<Layout title="Contact" description="Opening hours, fictional location and the inquiry form for the VELORA restaurant concept.">
+<PageIntro eyebrow="LET’S TALK" title="Come say hello." description="Ask about private dining, special occasions, or an evening with a larger group."/>
+<section class="wrap booking-layout contact-layout content-bottom">
+  <aside class="booking-aside"><Photo name="interior" alt="Velora’s imagined dining room"/><div>
+    <p class="eyebrow"><span></span> GOOD TO KNOW</p><h2>Find us.</h2>
+    <p class="contact-detail"><MapPin size={20}/><span>Makati, Metro Manila<br/><small>Fictional location · no physical venue</small></span></p>
+    <p class="contact-detail"><Clock3 size={20}/><span>Tuesday–Sunday · 5–9 PM seating<br/><small>Monday · Closed</small></span></p>
+    <p class="contact-detail"><Camera size={20}/><span>Social preview only</span></p>
+    <a class="button gold" href="/reservations/">Reserve a table <ArrowUpRight size={17}/></a>
+  </div></aside>
+  <div class="booking-card"><p class="eyebrow">PRIVATE DINING & GENERAL INQUIRIES</p><h2>Send an inquiry.</h2>
+    <p class="muted">{endpoint?'This form sends your inquiry through Formspree. Do not include payment details.':'Demo form only. It validates your details but does not send or store a message.'}</p>
+    <form id="inquiry" method="post" data-endpoint={endpoint} novalidate>
+      <noscript><p>Enable JavaScript to use the inquiry form.</p></noscript>
+      <label for="name"><span id="name-label">Name</span><input name="name" id="name" aria-labelledby="name-label" maxlength="80" autocomplete="name" required/><small class="field-error" id="name-error"></small></label>
+      <label for="contact-email"><span id="contact-email-label">Email address</span><input name="email" id="contact-email" aria-labelledby="contact-email-label" type="email" maxlength="120" autocomplete="email" required/><small class="field-error" id="email-error"></small></label>
+      <label for="message"><span id="message-label">Your message</span><textarea name="message" id="message" aria-labelledby="message-label" maxlength="1000" rows="5" required></textarea><small class="field-error" id="message-error"></small></label>
+      <button class="button gold" type="submit" disabled>{endpoint?'Send inquiry':'Preview inquiry'} <ArrowUpRight size={17}/></button>
+      <p role="status" data-inquiry-status></p>
+    </form>
+  </div>
+</section>
+</Layout>
+<script>
+import { inquirySchema } from '../lib/reservation';
+const form=document.querySelector<HTMLFormElement>('#inquiry')!;
+const status=form.querySelector<HTMLElement>('[data-inquiry-status]')!;
+const submit=form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+submit.disabled=false;
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(submit.disabled)return;
+  status.textContent='';
+  for(const field of form.querySelectorAll('input,textarea')){field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');}
+  form.querySelectorAll('.field-error').forEach(el=>el.textContent='');
+  const result=inquirySchema.safeParse(Object.fromEntries(new FormData(form)));
+  if(!result.success){
+    for(const issue of result.error.issues){
+      const name=String(issue.path[0]), field=form.querySelector<HTMLElement>(`[name="${name}"]`);
+      form.querySelector<HTMLElement>('#'+name+'-error')!.textContent=issue.message;
+      field?.setAttribute('aria-invalid','true');field?.setAttribute('aria-describedby',name+'-error');
+    }
+    form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
+    status.textContent='Please check the marked fields.';
+    return;
+  }
+  const endpoint=form.dataset.endpoint;
+  if(!endpoint){status.textContent='Preview complete. This is a demo; no inquiry was sent.';return;}
+  submit.disabled=true;
+  try{
+    const response=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(result.data),signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error();
+    form.reset();status.textContent='Your inquiry was submitted.';
+  }catch{status.textContent='The inquiry could not be sent. Please try again.';}
+  finally{submit.disabled=false;}
+});
+</script>

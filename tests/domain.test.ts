@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { availability, createBooking, detailsSchema, guestSchema, inquirySchema, today, validDate } from '../src/lib/reservation.ts';
+import { categories, dishes, filterDishes } from '../src/lib/catalog.ts';
+const now=new Date('2027-01-02T01:00:00Z');
+test('catalog includes seven distinct courses',()=>assert.deepEqual(new Set(dishes.map(d=>d.category)),new Set(categories)));
+test('case-insensitive search matches ingredient and respects category',()=>assert.equal(filterDishes({query:'  CAULIFLOWER ',category:'Seafood'})[0]?.id,'scallops'));
+test('vegan and price filters narrow and order results',()=>assert.deepEqual(filterDishes({tag:'Vegan',sort:'asc'}).map(d=>d.id),['spritz','starter']));
+test('saved-only mode respects independent current filters',()=>assert.deepEqual(filterDishes({category:'Desserts',saved:['duck','cacao']}).map(d=>d.id),['cacao']));
+test('calendar validates leap dates and rejects rollovers',()=>{assert.equal(validDate('2028-02-29'),true);assert.equal(validDate('2027-02-29'),false);assert.equal(validDate('2027-13-01'),false);});
+test('restaurant date uses Manila rather than local client zone',()=>assert.equal(today(new Date('2027-01-01T17:00:00Z')),'2027-01-02'));
+test('availability denies past, Monday, invalid or large parties',()=>{for(const [date,count] of [['2027-01-01',2],['2027-01-04',2],['2027-01-05',9],['2027-01-05',1.5]] as const) assert.deepEqual(availability(date,count,now),[]);});
+test('Friday/Saturday and large-party exclusions are deterministic',()=>{assert.equal(availability('2027-01-02',2,now).includes('19:00'),false);assert.equal(availability('2027-01-03',7,now).includes('18:30'),false);assert.equal(availability('2027-01-03',7,now).includes('21:00'),true);});
+test('elapsed local times cannot be booked on the same date',()=>assert.equal(availability('2027-01-02',2,new Date('2027-01-02T11:30:00Z'))[0],'20:00'));
+test('invalid contact data and party size fail validation',()=>{assert.equal(guestSchema.safeParse({guestName:'Alex',email:'broken',phone:'1234-+',specialRequests:''}).success,false);assert.equal(detailsSchema.safeParse({date:'2027-01-03',time:'19:00',guestCount:9,occasion:'Business dinner'}).success,false);});
+test('booking generates a demo reference and rejects an unavailable time',()=>{
+ const input={date:'2027-01-03',time:'19:00',guestCount:2,occasion:'Birthday',guestName:'Alex Reyes',email:'alex@example.com',phone:'09170000000',specialRequests:''};
+ const booking=createBooking(input,now);
+ assert.match(booking.reference,/^VEL-DEMO-[0-9A-F]{12}$/);
+ assert.equal(booking.status,'demo-confirmed');
+ assert.throws(()=>createBooking({...input,time:'22:00'},now));
+});
+test('inquiry form requires a valid email and sufficient message',()=>assert.equal(inquirySchema.safeParse({name:'Alex',email:'invalid',message:'Short'}).success,false));

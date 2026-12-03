@@ -1,0 +1,57 @@
+---
+import Layout from '../components/Layout.astro';
+import Photo from '../components/Photo.astro';
+import ReservationCTA from '../components/ReservationCTA.astro';
+import { ArrowUpRight, ArrowDown, ArrowLeft, ArrowRight, Clock3, MapPin, Sparkles } from 'lucide-react';
+import { dishes, money, testimonials } from '../lib/catalog';
+---
+<Layout title="Home" home>
+<section class="hero">
+  <Photo name="hero" alt="" class="hero-photo" priority sizes="100vw"/>
+  <div class="wrap hero-copy">
+    <p class="eyebrow"><span></span> AN EXPERIENCE BEYOND DINING</p>
+    <h1>Every Flavor<br/>Tells a <em>Story.</em></h1>
+    <p>An intimate celebration of exceptional ingredients, thoughtful craftsmanship, and unforgettable moments.</p>
+    <div class="button-row"><a class="button gold" href="/reservations/">Reserve a table <ArrowUpRight size={18}/></a><a class="button outline" href="/menu/">Explore the menu</a></div>
+  </div>
+  <div class="wrap hero-bottom"><a href="#introduction"><ArrowDown size={17}/> DISCOVER VELORA</a><span>01 / THE DINING ROOM</span></div>
+</section>
+<div class="info-band"><div class="wrap"><span><MapPin size={17}/> MAKATI, METRO MANILA</span><span><Clock3 size={17}/> TUE–SUN · 5–9 PM SEATING</span><span><Sparkles size={17}/> SEASONAL CONTEMPORARY CUISINE</span></div></div>
+<section id="introduction" class="wrap section split reveal">
+  <div class="editorial"><p class="eyebrow"><span></span> THE VELORA TABLE</p><h2>Rooted here.<br/><em>Curious by nature.</em></h2><p>VELORA brings the quiet generosity of a Filipino table into a contemporary dining room. We follow the seasons, listen to the people who grow our food, and let the ingredients decide what comes next.</p><a class="text-link" href="/about/">Get to know us <ArrowUpRight size={17}/></a></div>
+  <figure class="editorial-photo"><Photo name="plating" alt="A cook places the finishing herbs on a dish"/><figcaption>01 / FROM OUR KITCHEN</figcaption></figure>
+</section>
+<section class="surface"><div class="wrap section reveal">
+  <div class="section-heading"><div><p class="eyebrow"><span></span> FROM THE KITCHEN</p><h2>Our signatures</h2></div><a class="text-link" href="/menu/">View the full menu <ArrowUpRight size={17}/></a></div>
+  <div class="dish-grid">{dishes.filter(d=>d.featured).map(d=><article class="dish-card">
+    <a class="dish-photo" href={`/menu/?dish=${d.id}`} aria-label={`Details for ${d.name}`}><Photo name={d.image} alt={d.name} sizes="(max-width:700px) 100vw, 33vw"/><span class="dish-arrow"><ArrowUpRight size={19}/></span></a>
+    <div class="dish-body"><p class="eyebrow">{d.category}</p><div class="dish-title"><h3>{d.name}</h3><span>{money(d.price)}</span></div><p>{d.description}</p></div>
+  </article>)}</div>
+</div></section>
+<section class="wrap section split reverse reveal">
+  <figure class="editorial-photo"><Photo name="chef" alt="Executive chef Mara Villanueva at her station"/><figcaption>02 / CHEF MARA VILLANUEVA</figcaption></figure>
+  <div class="editorial"><p class="eyebrow"><span></span> A NOTE FROM OUR CHEF</p><h2>Care is an<br/><em>ingredient, too.</em></h2><p>“The dishes I remember best were always the ones someone made with care. That’s the feeling I want here, whether it’s your first visit or your tenth.”</p><a class="text-link" href="/about/#chef">Meet Chef Mara <ArrowUpRight size={17}/></a></div>
+</section>
+<section class="experience reveal">
+  <Photo name="interior" alt="Amber pendants above the tables of Velora’s dining room" sizes="100vw"/>
+  <div class="wrap"><p class="eyebrow"><span></span> INSIDE VELORA</p><h2>An evening<br/>worth lingering over.</h2><p>Candlelit tables, a quiet dining room, and time to enjoy the next course.</p><a class="button outline" href="/gallery/">Explore the gallery <ArrowUpRight size={17}/></a></div>
+</section>
+<section class="wrap section quotes reveal" aria-label="Fictional guest notes">
+  <p class="eyebrow"><span></span> GUEST NOTES · FICTIONAL<span></span></p>
+  <div data-quotes aria-live="polite">{testimonials.map(([quote,name],i)=><figure hidden={i!==0}><blockquote>“{quote}”</blockquote><figcaption>{name}</figcaption></figure>)}</div>
+  <div class="quote-controls"><button class="icon-button" data-quote="-1" aria-label="Previous guest note"><ArrowLeft size={19}/></button><span data-quote-count>01 / 03</span><button class="icon-button" data-quote="1" aria-label="Next guest note"><ArrowRight size={19}/></button></div>
+</section>
+<ReservationCTA/>
+</Layout>
+<script>
+const slides=[...document.querySelectorAll<HTMLElement>('[data-quotes] figure')];
+let current=0;
+for(const button of document.querySelectorAll<HTMLButtonElement>('[data-quote]'))button.addEventListener('click',()=>{
+  slides[current].hidden=true;current=(current+Number(button.dataset.quote)+slides.length)%slides.length;slides[current].hidden=false;
+  const count=document.querySelector('[data-quote-count]');if(count)count.textContent=`0${current+1} / 0${slides.length}`;
+});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');observer.unobserve(e.target);}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+}
+</script>

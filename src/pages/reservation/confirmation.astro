@@ -1,0 +1,38 @@
+---
+import Layout from '../../components/Layout.astro';
+import { ArrowUpRight, Check, Printer } from 'lucide-react';
+---
+<Layout title="Demo Reservation Confirmation" noindex>
+<section class="wrap receipt-wrap">
+  <div class="booking-card receipt">
+    <div data-receipt-empty>
+      <p class="eyebrow">VELORA · DEMO RESERVATIONS</p><h1>Reservation confirmation.</h1>
+      <p data-receipt-message role="status">Checking this tab for a demo reservation…</p>
+      <div class="button-row"><a class="button gold" href="/reservations/">Start a reservation <ArrowUpRight size={17}/></a><a class="button outline" href="/">Return home</a></div>
+    </div>
+    <div data-receipt hidden>
+      <span class="success-icon"><Check size={31}/></span><p class="eyebrow">VELORA · LOCAL DEMO</p><h1>Demo reservation confirmed.</h1><p>No real table was booked and no confirmation email was sent.</p>
+      <p class="booking-reference" data-field="reference"></p>
+      <dl class="facts">{[['Guest','guestName'],['Email','email'],['Phone','phone'],['Dining date','date'],['Time','time'],['Party size','guestCount'],['Occasion','occasion'],['Special requests','specialRequests']].map(([label,field])=><div><dt>{label}</dt><dd data-field={field}></dd></div>)}</dl>
+      <div class="button-row receipt-actions"><button class="button gold" data-print><Printer size={17}/> Print summary</button><a class="button outline" href="/">Return home</a><a class="button outline" href="/reservations/" data-another>Make another</a></div>
+    </div>
+  </div>
+</section>
+</Layout>
+<script>
+import { clearConfirmation,currentBooking } from '../../lib/storage';
+import { dateLabel,timeLabel } from '../../lib/reservation';
+const empty=document.querySelector<HTMLElement>('[data-receipt-empty]')!;
+const receipt=document.querySelector<HTMLElement>('[data-receipt]')!;
+const message=document.querySelector<HTMLElement>('[data-receipt-message]')!;
+try{
+  const booking=currentBooking();
+  if(booking){
+    const fields:Record<string,string|number>={...booking,date:dateLabel(booking.date),time:timeLabel(booking.time)+' · Manila time',guestCount:booking.guestCount+(booking.guestCount===1?' guest':' guests'),specialRequests:booking.specialRequests||'None'};
+    receipt.querySelectorAll<HTMLElement>('[data-field]').forEach(el=>el.textContent=String(fields[el.dataset.field||'']??''));
+    empty.hidden=true;receipt.hidden=false;
+  }else message.textContent='There’s no completed reservation for this tab. Please start a new demo reservation.';
+}catch{message.textContent='This browser did not allow the saved reservation to be read.';}
+document.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
+document.querySelector('[data-another]')?.addEventListener('click',()=>{try{clearConfirmation();}catch{/* Continue to the new form anyway. */}});
+</script>

@@ -1,0 +1,23 @@
+---
+import Layout from '../components/Layout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/Photo.astro';
+import ReservationCTA from '../components/ReservationCTA.astro';
+---
+<Layout title="Our Story" description="Meet the fictional chef and philosophy behind VELORA’s contemporary Philippine table.">
+<PageIntro eyebrow="THE PEOPLE BEHIND THE TABLE" title="Our story." description="A restaurant imagined around the warmth of the Filipino table, the rhythm of the seasons, and the pleasure of taking your time."/>
+<section class="wrap story-hero"><Photo name="interior" alt="Velora’s fictional candlelit restaurant interior" priority sizes="(max-width: 1300px) 94vw, 1280px"/></section>
+<section class="wrap section split">
+<div class="editorial"><p class="eyebrow"><span></span> 01 / BEGINNINGS</p><h2>It started with <em>Sunday lunch.</em></h2><p>VELORA grew from an imagined Makati household where lunch was never just lunch. Someone always pulled out another chair. The food was seasonal because it had to be, and generous because it could be.</p><p>That memory guides our dining room today. We take familiar ingredients in unexpected directions without losing the spirit in which they were first shared.</p></div>
+<figure class="editorial-photo"><Photo name="ambiance" alt="Candlelight on a table set for guests"/><figcaption>HOSPITALITY WITHOUT FORMALITY</figcaption></figure>
+</section>
+<section id="chef" class="surface"><div class="wrap section split reverse">
+<figure class="editorial-photo"><Photo name="chef" alt="Fictional executive chef Mara Villanueva in the kitchen"/><figcaption>CHEF MARA VILLANUEVA · FICTIONAL PROFILE</figcaption></figure>
+<div class="editorial"><p class="eyebrow"><span></span> 02 / THE CHEF</p><h2>Mara <em>Villanueva.</em></h2><p>Our fictional executive chef first learned to cook beside her grandmother. At VELORA, she pairs the ingredients of those early meals with techniques learned in professional kitchens.</p><blockquote>“I want people to recognize something on the plate, then discover something they didn’t expect.”</blockquote></div>
+</div></section>
+<section class="wrap section split">
+<div class="editorial"><p class="eyebrow"><span></span> 03 / OUR INGREDIENTS</p><h2>Let the <em>season</em> lead.</h2><p>Think calamansi for brightness, single-origin Philippine cacao for depth, and fresh market fish when it’s at its best. Our fictional menu changes with the market, not simply the calendar.</p><p>Hospitality means making space: room to ask about a dish, time between courses, and a table that feels like it belongs to you for the evening.</p></div>
+<figure class="editorial-photo"><Photo name="plating" alt="Herbs being added to a plated dish"/><figcaption>SEASONAL COOKING, FINISHED BY HAND</figcaption></figure>
+</section>
+<ReservationCTA/>
+</Layout>

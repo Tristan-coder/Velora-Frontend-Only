@@ -1,0 +1,49 @@
+---
+import Layout from '../components/Layout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/Photo.astro';
+import ReservationCTA from '../components/ReservationCTA.astro';
+import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react';
+import { gallery } from '../lib/catalog';
+---
+<Layout title="Gallery" description="A closer look at the dishes, dining room and kitchen of the fictional VELORA restaurant.">
+<PageIntro eyebrow="A CLOSER LOOK" title="Scenes from VELORA." description="From the first candle to the last course. A few moments from our fictional dining room and kitchen."/>
+<section class="wrap content-bottom" aria-label="Restaurant gallery">
+<div class="chip-row centered" role="group" aria-label="Gallery categories">{['All','Cuisine','Interiors','Ambiance','Behind the Scenes'].map((category,i)=><button class="chip" data-gallery-filter={category} aria-pressed={i===0}>{category}</button>)}</div>
+<p class="sr-only" data-gallery-count aria-live="polite"></p>
+<div class="masonry">{gallery.map(item=><figure data-gallery-card data-category={item.category}>
+<button type="button" data-gallery-image aria-label={'Enlarge: '+item.label}><Photo name={item.id} alt={item.label} sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 33vw"/><span class="dish-arrow"><Expand size={18}/></span></button>
+<figcaption>{item.label}<small>{item.category}</small></figcaption>
+</figure>)}</div>
+</section>
+<dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title">
+<form method="dialog" class="modal-close"><button class="icon-button" aria-label="Close lightbox" autofocus><X size={24}/></button></form>
+<div class="lightbox-frame"><img data-lightbox-image alt=""/></div>
+<div class="lightbox-controls"><button class="icon-button" type="button" data-gallery-move="-1" aria-label="Previous image"><ArrowLeft size={22}/></button><p id="lightbox-title" aria-live="polite"></p><button class="icon-button" type="button" data-gallery-move="1" aria-label="Next image"><ArrowRight size={22}/></button></div>
+</dialog>
+<ReservationCTA/>
+</Layout>
+<script>
+const cards=[...document.querySelectorAll<HTMLElement>('[data-gallery-card]')];
+const filters=[...document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]')];
+const dialog=document.querySelector<HTMLDialogElement>('#lightbox')!;
+const photo=dialog.querySelector<HTMLImageElement>('[data-lightbox-image]')!;
+const caption=dialog.querySelector<HTMLElement>('#lightbox-title')!;
+let visible=cards,index=0;
+function show(i:number){
+  index=(i+visible.length)%visible.length;
+  const source=visible[index].querySelector<HTMLImageElement>('img')!;
+  photo.src=source.srcset.split(',').at(-1)?.trim().split(' ')[0]||source.src;
+  photo.alt=source.alt;caption.textContent=`${source.alt} · ${index+1} of ${visible.length}`;
+}
+for(const filter of filters)filter.addEventListener('click',()=>{
+  const category=filter.dataset.galleryFilter;
+  for(const b of filters)b.setAttribute('aria-pressed',String(b===filter));
+  for(const card of cards)card.hidden=category!=='All'&&card.dataset.category!==category;
+  visible=cards.filter(c=>!c.hidden);
+  document.querySelector('[data-gallery-count]')!.textContent=`${visible.length} photos`;
+});
+for(const card of cards)card.querySelector('button')?.addEventListener('click',()=>{show(visible.indexOf(card));dialog.showModal();});
+for(const b of dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-move]'))b.addEventListener('click',()=>show(index+Number(b.dataset.galleryMove)));
+dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1));}});
+</script>
